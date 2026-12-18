@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Reaction Sticker Maker</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;text-align:center;background:#f2f2f2}
+img{width:100%;max-width:380px;margin:12px auto;display:block;-webkit-touch-callout:default}
+.b{display:inline-block;padding:14px 22px;margin:4px;border:0;border-radius:0;background:#b0141e;color:#fff;font-size:17px;font-weight:900}
+#o{display:none}
+p{font-size:13px;color:#555;margin:4px}
+</style></head><body>
+<label class="b">Choose image<input id="f" type="file" accept="image/*" hidden></label>
+<label class="b">Take photo<input id="f2" type="file" accept="image/*" capture="user" hidden></label>
+<div id="o">
+<img id="r" alt="sticker">
+<p>Long-press the image to save it</p>
+<button class="b" id="s">Share</button>
+</div>
+<script>
+const W=512,H=384,out=document.createElement('canvas');out.width=W;out.height=H;
+const oc=out.getContext('2d');let blob=null;
+function txt(c,s,x,y,w,h){c.font='900 54px Impact,"Arial Black","Helvetica Neue",Arial,sans-serif';
+ const m=c.measureText(s).width,sc=(w-16)/m;
+ c.save();c.translate(x+w/2,y+h/2+2);c.scale(sc,1);c.textAlign='center';c.textBaseline='middle';
+ c.fillStyle='#fff';c.fillText(s,0,0);c.restore()}
+function build(img){
+ const s=Math.min(img.width,img.height),sx=(img.width-s)/2,sy=(img.height-s)/2;
+ const t=document.createElement('canvas');t.width=W;t.height=H;const c=t.getContext('2d');
+ c.fillStyle='#b0141e';c.fillRect(0,0,W,64);
+ c.drawImage(img,sx,sy,s,s,112,0,160,64);
+ txt(c,'LIVE',0,0,112,64);txt(c,'REACTION',272,0,240,64);
+ c.drawImage(img,sx,sy,s,s,0,64,W,H-64);
+ const k=.45,sm=document.createElement('canvas');sm.width=Math.round(W*k);sm.height=Math.round(H*k);
+ sm.getContext('2d').drawImage(t,0,0,sm.width,sm.height);
+ oc.imageSmoothingEnabled=true;oc.drawImage(sm,0,0,W,H);
+ document.getElementById('r').src=out.toDataURL('image/png');
+ out.toBlob(b=>{blob=b},'image/png');
+ document.getElementById('o').style.display='block';
+}
+function pick(e){
+ const f=e.target.files[0];if(!f)return;
+ const u=URL.createObjectURL(f),i=new Image();
+ i.onload=()=>build(i);i.src=u;e.target.value='';
+}
+document.getElementById('f').onchange=pick;
+document.getElementById('f2').onchange=pick;
+document.getElementById('s').onclick=()=>{
+ const file=new File([blob],'sticker.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
+ else alert('Share not supported here - long-press the image to save it');
+};
+</script></body></html>
